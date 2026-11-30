@@ -1510,6 +1510,11 @@ public class HealthExposureModelMCR extends AbstractModel implements ModelUpdate
             double homeConcentrationPM25 = 0.;
             double homeConcentrationNo2 = 0.;
             float homeConcentrationHours = 0.f;
+            // noise and NDVI if the person were at home the entire week
+            double homeNoiseEnergyDen = 0.;
+            double homeNoiseEnergyNight = 0.;
+            float homeNightHours = 0.f;
+            double homeNdvi = 0.;
 
             String rpId = ("dd" + person.getHousehold().getDwellingId());
             ActivityLocation activityLocation = ((DataContainerHealth)dataContainer).getActivityLocations().get(rpId);
@@ -1529,6 +1534,15 @@ public class HealthExposureModelMCR extends AbstractModel implements ModelUpdate
                     homeConcentrationPM25 += properties.healthData.BACKGROUND_PM25 + locationIncrementalPM25;
                     homeConcentrationNo2 += properties.healthData.BACKGROUND_NO2 + locationIncrementalNO2;
                     homeConcentrationHours += 1.f;
+
+                    // noise and NDVI at home in every hour, also when the person is away
+                    double homeNoiseLevel = activityLocation.getNoiseLevel2TimeBin().isEmpty() ? 0. : activityLocation.getNoiseLevel2TimeBin().get(dayHour);
+                    homeNoiseEnergyDen += NoiseMetrics.getHourlyNoiseLevel(dayHour, homeNoiseLevel);
+                    if (dayHour < 7 || dayHour >= 23) {
+                        homeNoiseEnergyNight += NoiseMetrics.getHourlyNoiseEnergy(homeNoiseLevel);
+                        homeNightHours += 1.f;
+                    }
+                    homeNdvi += activityLocation.getNdvi();
 
                     if (remainingHour <= 0.) {
                         continue;
@@ -1563,6 +1577,8 @@ public class HealthExposureModelMCR extends AbstractModel implements ModelUpdate
                     "pm2.5", homeConcentrationPM25,
                     "no2", homeConcentrationNo2
             ), homeConcentrationHours);
+            ((PersonHealthMCR) person).updateWeeklyHomeNoiseNdvi(homeNoiseEnergyDen, homeNoiseEnergyNight, homeNdvi,
+                    homeConcentrationHours, homeNightHours);
             ((PersonHealth) person).updateWeeklyNoiseExposuresByHour(exposureNoise);
             ((PersonHealth) person).updateWeeklyGreenExposures((float) ndviExposure);
 
@@ -2064,6 +2080,9 @@ public class HealthExposureModelMCR extends AbstractModel implements ModelUpdate
                 double homeConcentrationPM25 = 0.;
                 double homeConcentrationNo2 = 0.;
                 float homeConcentrationHours = 0.f;
+                double homeNoiseEnergyDen = 0.;
+                double homeNoiseEnergyNight = 0.;
+                float homeNightHours = 0.f;
 
                 for (int dayHour = 0; dayHour < 24; dayHour++) {
                     int weekHour = dayHour + 24 * day.getDayCode();
@@ -2090,6 +2109,11 @@ public class HealthExposureModelMCR extends AbstractModel implements ModelUpdate
                         if (!activityLocation.getNoiseLevel2TimeBin().isEmpty()) {
                             exposureNoise[weekHour] = activityLocation.getNoiseLevel2TimeBin().get(dayHour);
                         }
+                        homeNoiseEnergyDen += NoiseMetrics.getHourlyNoiseLevel(dayHour, exposureNoise[weekHour]);
+                        if (dayHour < 7 || dayHour >= 23) {
+                            homeNoiseEnergyNight += NoiseMetrics.getHourlyNoiseEnergy(exposureNoise[weekHour]);
+                            homeNightHours += 1.f;
+                        }
 
                         // Green ndvi
                         ndviExposure += activityLocation.getNdvi();
@@ -2108,6 +2132,8 @@ public class HealthExposureModelMCR extends AbstractModel implements ModelUpdate
                         "pm2.5", homeConcentrationPM25,
                         "no2", homeConcentrationNo2
                 ), homeConcentrationHours);
+                ((PersonHealthMCR) person).updateWeeklyHomeNoiseNdvi(homeNoiseEnergyDen, homeNoiseEnergyNight, ndviExposure,
+                        homeConcentrationHours, homeNightHours);
                 ((PersonHealth) person).updateWeeklyNoiseExposuresByHour(exposureNoise);
                 ((PersonHealth) person).updateWeeklyGreenExposures((float) ndviExposure);
 

@@ -49,6 +49,12 @@ public class PersonHealthMCR implements PersonWithSchool, PersonHealth {
     // week (also when the person is away), with ventilation = 1
     private Map<String, Double> weeklyHomeConcentrationSum = new HashMap<>();
     private float weeklyHomeConcentrationHours = 0.f;
+    // noise and NDVI if the person were at home the entire week
+    private double weeklyHomeNoiseEnergyDen = 0.;
+    private double weeklyHomeNoiseEnergyNight = 0.;
+    private double weeklyHomeNdviSum = 0.;
+    private float weeklyHomeHours = 0.f;
+    private float weeklyHomeNightHours = 0.f;
 
     private float[] weeklyNoiseExposureByHour = new float[24*7];
     private float weeklyNoiseExposureNormalised;
@@ -450,6 +456,30 @@ public class PersonHealthMCR implements PersonWithSchool, PersonHealth {
         return (float) (weeklyHomeConcentrationSum.getOrDefault(pollutant, 0.) / weeklyHomeConcentrationHours);
     }
 
+    // denEnergy: hourly noise energy with the evening and night penalties of Lden, nightEnergy: without penalty, 23:00-07:00
+    public synchronized void updateWeeklyHomeNoiseNdvi(double denEnergy, double nightEnergy, double ndviSum, float hours, float nightHours) {
+        weeklyHomeNoiseEnergyDen += denEnergy;
+        weeklyHomeNoiseEnergyNight += nightEnergy;
+        weeklyHomeNdviSum += ndviSum;
+        weeklyHomeHours += hours;
+        weeklyHomeNightHours += nightHours;
+    }
+
+    // Lden at home over the entire week, NaN if the home has no receiver point
+    public float getWeeklyHomeNoiseLden() {
+        return weeklyHomeHours > 0.f ? (float) (10 * Math.log10(weeklyHomeNoiseEnergyDen / weeklyHomeHours)) : Float.NaN;
+    }
+
+    // Lnight at home over the entire week, NaN if the home has no receiver point
+    public float getWeeklyHomeNoiseLnight() {
+        return weeklyHomeNightHours > 0.f ? (float) (10 * Math.log10(weeklyHomeNoiseEnergyNight / weeklyHomeNightHours)) : Float.NaN;
+    }
+
+    // mean NDVI at home over the entire week, NaN if the home has no receiver point
+    public float getWeeklyHomeNdvi() {
+        return weeklyHomeHours > 0.f ? (float) (weeklyHomeNdviSum / weeklyHomeHours) : Float.NaN;
+    }
+
     @Override
     public EnumMap<HealthExposures, EnumMap<Diseases, Float>> getRelativeRisksByDisease() {
         return relativeRisksByDisease;
@@ -484,6 +514,11 @@ public class PersonHealthMCR implements PersonWithSchool, PersonHealth {
         weeklyExposureBySourceAverage.clear();
         weeklyHomeConcentrationSum.clear();
         weeklyHomeConcentrationHours = 0.f;
+        weeklyHomeNoiseEnergyDen = 0.;
+        weeklyHomeNoiseEnergyNight = 0.;
+        weeklyHomeNdviSum = 0.;
+        weeklyHomeHours = 0.f;
+        weeklyHomeNightHours = 0.f;
         Arrays.fill(weeklyNoiseExposureByHour,0.f);
         weeklyNdviExposure = 0.f;
         Arrays.fill(weeklyTravelActivityHourOccupied,0.f);

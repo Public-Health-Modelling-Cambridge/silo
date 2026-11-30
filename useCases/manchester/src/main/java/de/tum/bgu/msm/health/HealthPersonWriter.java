@@ -107,6 +107,8 @@ public class HealthPersonWriter implements PersonWriter {
         for (String pollutant : EXPOSURE_POLLUTANTS) {
             pwp.print(",exposure_home_concentration_" + getPollutantLabel(pollutant));
         }
+        // noise and NDVI if the person were at home the entire week
+        pwp.print(",exposure_home_noise_Lden,exposure_home_noise_Lnight,exposure_home_ndvi");
         pwp.println();
 
         for (Person pp : householdData.getPersons()) {
@@ -189,6 +191,12 @@ public class HealthPersonWriter implements PersonWriter {
                 pwp.print(",");
                 pwp.print(formatExposure(((PersonHealthMCR) pp).getWeeklyHomeConcentration(pollutant)));
             }
+            pwp.print(",");
+            pwp.print(formatExposure(((PersonHealthMCR) pp).getWeeklyHomeNoiseLden()));
+            pwp.print(",");
+            pwp.print(formatExposure(((PersonHealthMCR) pp).getWeeklyHomeNoiseLnight()));
+            pwp.print(",");
+            pwp.print(formatExposure(((PersonHealthMCR) pp).getWeeklyHomeNdvi()));
             pwp.println();
             if (pp.getId() == SiloUtil.trackPp) {
                 SiloUtil.trackingFile("Writing pp " + pp.getId() + " to micro data file.");
