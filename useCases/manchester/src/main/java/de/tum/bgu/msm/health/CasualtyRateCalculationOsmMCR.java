@@ -78,7 +78,7 @@ public class CasualtyRateCalculationOsmMCR {
         for (int hour = 0; hour < 24; hour++) {
             double probHourlyCrash = calculateProbability(osmLink, hour);
             //probZeroCrash = 1 - Math.pow(1 - probZeroCrash, 1.0 / 5);
-            probHourlyCrash = probHourlyCrash / 5;
+            probHourlyCrash = probHourlyCrash / 6;
             float casualtyRate = (float) (probHourlyCrash / calibrationFactor);
             casualtyRateByTimeOfDay.put(hour, casualtyRate);
         }
