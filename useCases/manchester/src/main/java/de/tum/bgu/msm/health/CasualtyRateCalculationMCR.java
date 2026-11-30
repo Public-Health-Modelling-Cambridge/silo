@@ -127,7 +127,7 @@ public class CasualtyRateCalculationMCR {
         for (int hour = 0; hour < 24; hour++) {
             probZeroCrash = calculateProbability(link, hour);
             // downscale
-            probZeroCrash = 1 - Math.pow(1 - probZeroCrash, 1.0/5); // 1300-260
+            probZeroCrash = 1 - Math.pow(1 - probZeroCrash, 1.0/6); // 1300-260
             //probZeroCrash= probZeroCrash/5; // this is the annual proba of casualty, need to divide by 365 for online simulation
 
             // sample
