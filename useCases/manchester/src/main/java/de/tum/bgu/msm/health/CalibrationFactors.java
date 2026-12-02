@@ -27,37 +27,37 @@ public class CalibrationFactors {
                 if (scenario.equals("base")) {
                     switch (mode) {
                         case "Bike":
-                            modeFactors.put(mode, 2.4140595);
+                            modeFactors.put(mode, 2.4035128);
                             break;
                         case "Car":
-                            modeFactors.put(mode, 1.4307229);
+                            modeFactors.put(mode, 1.4301844);
                             break;
                         case "Walk":
-                            modeFactors.put(mode, 0.7442796);
+                            modeFactors.put(mode, 0.7524681);
                             break;
                     }
                 } else if(scenario.equals("safeStreet")){
                     switch (mode) {
                         case "Bike":
-                            modeFactors.put(mode, 1.5240304);
+                            modeFactors.put(mode, 1.530802);
                             break;
                         case "Car":
-                            modeFactors.put(mode, 2.1175477);
+                            modeFactors.put(mode, 2.031176);
                             break;
                         case "Walk":
-                            modeFactors.put(mode, 0.7359706);
+                            modeFactors.put(mode, 0.7312139);
                             break;
                     }
                 } else if(scenario.equals("green")){
                     switch (mode) {
                         case "Bike":
-                            modeFactors.put(mode, 2.4899862);
+                            modeFactors.put(mode, 2.5056654);
                             break;
                         case "Car":
-                            modeFactors.put(mode, 2.0792794);
+                            modeFactors.put(mode, 1.4285924);
                             break;
                         case "Walk":
-                            modeFactors.put(mode, 0.7222587);
+                            modeFactors.put(mode, 0.7341293);
                             break;
                     }
                 } else if(scenario.equals("both")){
@@ -75,13 +75,13 @@ public class CalibrationFactors {
                 } else if(scenario.equals("goDutch")){
                     switch (mode) {
                         case "Bike":
-                            modeFactors.put(mode, 0.9795538);
+                            modeFactors.put(mode, 0.8244959);
                             break;
                         case "Car":
-                            modeFactors.put(mode, 2.1643528);
+                            modeFactors.put(mode, 2.0449989);
                             break;
                         case "Walk":
-                            modeFactors.put(mode, 0.8166055);
+                            modeFactors.put(mode, 0.80702);
                             break;
                     }
                 } else {
